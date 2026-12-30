@@ -1,0 +1,12 @@
+name: Release Drafter
+
+on:
+  push:
+    branches:
+      - release
+
+jobs:
+  update_release_draft:
+    uses: asaasdev/pull-request-toolkit-action/.github/workflows/release_drafter_generic.yml@2e2166dc29b5b9a132123001645feabffe4779f2 # v2.24.1
+    secrets:
+      token: ${{ secrets.GITHUB_TOKEN }}

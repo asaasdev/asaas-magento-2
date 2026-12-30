@@ -1,0 +1,14 @@
+name: "Fechar PRs antigos automaticamente"
+on:
+  schedule:
+    - cron: "0 12 * * MON-FRI"
+  workflow_dispatch:
+
+jobs:
+  close_stale_prs:
+    runs-on: ${{ vars.UBUNTU_SMALL_RUNNER }}-${{ github.run_id }}-${{ github.run_attempt }}
+    steps:
+      - name: Close stale PRs
+        uses: asaasdev/pull-request-toolkit-action/src/standalone/close-stale-prs@2e2166dc29b5b9a132123001645feabffe4779f2 # v2.24.1
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}

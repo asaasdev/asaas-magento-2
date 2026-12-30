@@ -1,0 +1,46 @@
+name: Hotfix/Release Extra
+
+on:
+    pull_request_target:
+        types: [labeled, edited, closed]
+
+jobs:
+    dispatch-hotfix-release-extra-event:
+        if: |
+            github.event.pull_request.base.ref == 'main' &&
+            (contains(github.event.pull_request.labels.*.name, 'hotfix') || contains(github.event.pull_request.labels.*.name, 'release extra')) &&
+            (
+              (github.event.action == 'labeled' && (github.event.label.name == 'hotfix' || github.event.label.name == 'release extra')) ||
+              (github.event.action == 'edited' && github.event.changes.base != null) ||
+              (github.event.action == 'closed' && github.event.pull_request.merged == true)
+            )
+        runs-on: ubuntu-latest
+        environment: prod
+        permissions: {}
+        steps:
+            - name: Dispatch to toolkit
+              uses: peter-evans/repository-dispatch@28959ce8df70de7be546dd1250a005dd32156697 # v4.0.1
+              with:
+                  token: ${{ secrets.PAT_REPOSITORY_DISPATCH_FOR_PR_TOOLKIT }}
+                  repository: asaasdev/pull-request-toolkit-action
+                  event-type: ${{ github.event.action == 'closed' && 'hotfix-release-extra-merged' || 'hotfix-release-extra-labeled' }}
+                  client-payload: |-
+                      {
+                        "repository": "${{ github.repository }}",
+                        "pull_request": {
+                          "number": ${{ github.event.pull_request.number }},
+                          "title": ${{ toJson(github.event.pull_request.title) }},
+                          "html_url": "${{ github.event.pull_request.html_url }}",
+                          "user": {
+                            "login": "${{ github.event.pull_request.user.login }}"
+                          },
+                          "labels": ${{ toJson(github.event.pull_request.labels) }},
+                          "assignees": ${{ toJson(github.event.pull_request.assignees) }}
+                        },
+                        "inputs": {
+                          "target_branch": "main",
+                          "release_branch": "release",
+                          "slack_channel_id": "${{ vars.SLACK_CHANNEL_ID }}",
+                          "jsm_team_id": "${{ vars.JSM_TEAM_ID }}"
+                        }
+                      }

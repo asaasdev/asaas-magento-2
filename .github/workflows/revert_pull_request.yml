@@ -1,0 +1,50 @@
+name: Revert Pull Request
+
+on:
+  workflow_dispatch:
+    inputs:
+      pull_request_number:
+        description: 'Número do Pull Request a ser revertido'
+        required: true
+        type: string
+      reason:
+        description: 'Motivo do revert'
+        required: true
+        type: string
+      label_type:
+        description: 'Label de release'
+        required: true
+        type: choice
+        default: 'hotfix'
+        options:
+          - hotfix
+          - release extra
+      extra_labels:
+        description: 'Labels adicionais, separadas por vírgula (opcional)'
+        required: false
+        type: string
+
+jobs:
+  dispatch-revert-pull-request-event:
+    runs-on: ubuntu-latest
+    environment: prod
+    permissions: {}
+    steps:
+      - name: Dispatch to toolkit
+        uses: peter-evans/repository-dispatch@28959ce8df70de7be546dd1250a005dd32156697 # v4.0.1
+        with:
+          token: ${{ secrets.PAT_REPOSITORY_DISPATCH_FOR_PR_TOOLKIT }}
+          repository: asaasdev/pull-request-toolkit-action
+          event-type: revert-pull-request
+          client-payload: |-
+            {
+              "repository": "${{ github.repository }}",
+              "inputs": {
+                "pull_request_number": ${{ toJson(inputs.pull_request_number) }},
+                "reason": ${{ toJson(inputs.reason) }},
+                "actor": "${{ github.actor }}",
+                "label_type": ${{ toJson(inputs.label_type) }},
+                "extra_labels": ${{ toJson(inputs.extra_labels) }},
+                "target_branch": "main"
+              }
+            }
