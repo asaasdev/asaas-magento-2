@@ -12,6 +12,7 @@ jobs:
   dispatch-release-event:
     if: github.event_name == 'release'
     runs-on: ubuntu-latest
+    environment: prod
     permissions: {}
     steps:
       - name: Dispatch to toolkit
