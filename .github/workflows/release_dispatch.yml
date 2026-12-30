@@ -1,0 +1,38 @@
+name: Release Dispatch
+
+on:
+  workflow_run:
+    workflows: [Release]
+    types: [completed]
+
+jobs:
+  dispatch-release-event:
+    # Sem filtro de conclusion: tags criadas antes desta mudança ainda carregam o job antigo, que falha sem o token.
+    if: github.event.workflow_run.event == 'release'
+    runs-on: ubuntu-latest
+    environment: prod
+    permissions: {}
+    steps:
+      - name: Dispatch to toolkit
+        uses: peter-evans/repository-dispatch@28959ce8df70de7be546dd1250a005dd32156697 # v4.0.1
+        with:
+          token: ${{ secrets.PAT_REPOSITORY_DISPATCH_FOR_PR_TOOLKIT }}
+          repository: asaasdev/pull-request-toolkit-action
+          event-type: release-published
+          client-payload: |-
+            {
+              "repository": "${{ github.repository }}",
+              "release": {
+                "name": "${{ github.event.workflow_run.head_branch }}",
+                "tag_name": "${{ github.event.workflow_run.head_branch }}",
+                "html_url": "${{ github.server_url }}/${{ github.repository }}/releases/tag/${{ github.event.workflow_run.head_branch }}"
+              },
+              "inputs": {
+                "release_branch": "release",
+                "target_branch": "main",
+                "slack_channel_id": "${{ vars.SLACK_CHANNEL_ID }}",
+                "jsm_team_id": "${{ vars.JSM_TEAM_ID}}",
+                "wait_for_checks": "ci-status",
+                "published_by": "${{ github.event.workflow_run.actor.login }}"
+              }
+            }

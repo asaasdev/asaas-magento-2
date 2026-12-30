@@ -9,35 +9,16 @@ on:
   workflow_dispatch:
 
 jobs:
-  dispatch-release-event:
+  release-published:
     if: github.event_name == 'release'
     runs-on: ubuntu-latest
-    environment: prod
     permissions: {}
     steps:
-      - name: Dispatch to toolkit
-        uses: peter-evans/repository-dispatch@28959ce8df70de7be546dd1250a005dd32156697 # v4.0.1
-        with:
-          token: ${{ secrets.PAT_REPOSITORY_DISPATCH_FOR_PR_TOOLKIT }}
-          repository: asaasdev/pull-request-toolkit-action
-          event-type: release-published
-          client-payload: |-
-            {
-              "repository": "${{ github.repository }}",
-              "release": {
-                "name": "${{ github.event.release.name }}",
-                "tag_name": "${{ github.event.release.tag_name }}",
-                "html_url": "${{ github.event.release.html_url }}"
-              },
-              "inputs": {
-                "release_branch": "release",
-                "target_branch": "main",
-                "slack_channel_id": "${{ vars.SLACK_CHANNEL_ID }}",
-                "jsm_team_id": "${{ vars.JSM_TEAM_ID}}",
-                "wait_for_checks": "ci-status",
-                "published_by": "${{ github.actor }}"
-              }
-            }
+      # O dispatch fica no release_dispatch.yml: o environment prod não libera tag, que é a referência deste evento.
+      - name: Registrar release publicada
+        env:
+          TAG_NAME: ${{ github.event.release.tag_name }}
+        run: echo "Release ${TAG_NAME} publicada"
 
   dispatch-auto-publish-check:
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
