@@ -41,6 +41,7 @@ jobs:
                           "target_branch": "main",
                           "release_branch": "release",
                           "slack_channel_id": "${{ vars.SLACK_CHANNEL_ID }}",
-                          "jsm_team_id": "${{ vars.JSM_TEAM_ID }}"
+                          "jsm_team_id": "${{ vars.JSM_TEAM_ID }}",
+                          "signed_commits": true
                         }
                       }
